@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Navigation from '@/components/ui/Navigation';
-import PageFooter from '@/components/ui/PageFooter';
+import Footer from '@/components/ui/Footer';
 import { ARTICLES } from '@/data/writing';
 import { PROJECTS } from '@/data/portfolio';
 
@@ -22,5 +21,31 @@ export default async function ArticlePage({ params }) {
   const article = ARTICLES.find(item => item.slug === slug);
   if (!article) notFound();
   const project = PROJECTS.find(item => item.id === article.project);
-  return <><Navigation /><main id="main" className="inner-page article-page page-shell"><Link className="back-link" href="/writing">← All field notes</Link><article><header className="page-heading"><p className="section-label">{article.category} · {article.readTime}</p><h1>{article.title}</h1><p className="page-lead">{article.summary}</p><p className="article-byline">By Pranav Arora · Engineering notes</p></header><div className="article-body">{article.sections.map(section => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}<div className="article-source"><h2>Project evidence</h2><a className="text-link" href={article.source} target="_blank" rel="noreferrer">Read the repository source ↗</a><Link className="text-link" href={'/work/' + project.id}>Explore {project.title} →</Link></div></div></article></main><PageFooter /></>;
+  return (
+    <>
+      <Navigation />
+      <main id="main" className="article">
+        <article>
+          <header>
+            <a className="back" href="/writing">All writing</a>
+            <h1>{article.title}</h1>
+            <p className="article-summary">{article.summary}</p>
+            <p className="article-meta">Pranav Arora, {article.readTime}</p>
+          </header>
+          {article.sections.map(section => (
+            <section key={section.title}>
+              <h2>{section.title}</h2>
+              {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            </section>
+          ))}
+          <footer>
+            <h2>The project behind this note</h2>
+            <a className="button" href={'/work/' + project.id}>{project.title}</a>
+            <a className="button button--quiet" href={article.source} target="_blank" rel="noreferrer">Source on GitHub</a>
+          </footer>
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
 }

@@ -1,13 +1,11 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { ArrowUpRightIcon as ArrowUpRight } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
 import Navigation from '@/components/ui/Navigation';
-import PageFooter from '@/components/ui/PageFooter';
-import ProjectCaseStudy from '@/components/sections/ProjectCaseStudy';
-import BlurText from '@/components/reactbits/BlurText';
-import SpotlightCard from '@/components/reactbits/SpotlightCard';
-import CoverReveal from '@/components/ui/CoverReveal';
-import { FaGithub } from 'react-icons/fa';
+import Footer from '@/components/ui/Footer';
+import Workflow from '@/components/sections/Workflow';
+import Evidence from '@/components/sections/Evidence';
+import QloraComparison from '@/components/sections/QloraComparison';
 import { PROJECTS } from '@/data/portfolio';
 import { CASE_STUDIES } from '@/data/caseStudies';
 
@@ -30,34 +28,70 @@ export default async function WorkPage({ params }) {
   const project = PROJECTS[index];
   const detail = CASE_STUDIES[project.id];
   const next = PROJECTS[(index + 1) % PROJECTS.length];
-  const cover = project.proofs[0];
+  const [cover, ...proofs] = project.proofs;
+  const [name, kind] = project.title.split(': ');
+  const [nextName] = next.title.split(': ');
+  const nextCover = next.proofs[0];
   return (
     <>
       <Navigation />
-      <main id="main" className="inner-page page-shell">
-        <a className="back-link" href="/#projects">← All selected work</a>
-        <header className="page-heading case-heading">
-          <p className="section-label">{detail.category} / Case study</p>
-          <BlurText as="h1" text={project.title} animateBy="words" delay={90} stepDuration={0.4} trigger="load" />
-          <p className="page-lead">{project.subtitle}</p>
-          <div className="case-heading-actions">
-            <span className="status-badge">{detail.status} · 2026</span>
-            <a className="case-action" href={project.github} target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" /> Source <span aria-hidden="true">↗</span></a>
-            {project.live && <a className="case-action case-action--primary" href={project.live} target="_blank" rel="noreferrer">Live demo <span aria-hidden="true">↗</span></a>}
+      <main id="main" className="case">
+        <header className="page-head shell">
+          <h1 className="page-title"><span>{name}</span></h1>
+          {kind && <p className="case-kind">{kind}</p>}
+          <p>{project.subtitle}.</p>
+          <div className="case-actions">
+            {project.live && <a className="button" href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
+            <a className={'button' + (project.live ? ' button--quiet' : '')} href={project.github} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" weight="bold" /></a>
           </div>
         </header>
-        <CoverReveal proof={cover} label={new URL(project.live ?? project.github).host} transitionName={'project-' + project.id} />
-        <div className="case-context"><div><h2>The problem</h2><p>{detail.problem}</p></div><div><h2>My contribution</h2><p>{detail.contribution}</p><ul className="stack-tags" aria-label="Tools and methods">{detail.stack.map(tool => <li key={tool}>{tool}</li>)}</ul></div></div>
-        <ProjectCaseStudy project={project} detail={detail} />
-        <nav className="next-project" aria-label="More projects">
-          <span>Next case study</span>
-          <SpotlightCard className="next-project-card" spotlightColor="#8a5cff" intensity={0.22} spotlightSize={420} borderGlow={0.8}>
-            <div><p className="work-meta"><span>{CASE_STUDIES[next.id].category}</span></p><Link className="work-link" href={'/work/' + next.id}>{next.title}</Link><p className="work-lead">{next.subtitle}</p></div>
-            <figure className="work-frame"><Image src={next.proofs[0].src} alt="" width={next.proofs[0].width} height={next.proofs[0].height} sizes="(max-width: 860px) 90vw, 420px" /></figure>
-          </SpotlightCard>
-        </nav>
+
+        <figure className="case-cover shell">
+          <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(max-width: 1480px) 92vw, 1340px" priority style={{ viewTransitionName: 'project-' + project.id }} />
+          <figcaption>{cover.caption}</figcaption>
+        </figure>
+
+        <section className="case-brief shell">
+          <div><h2>The problem</h2><p>{detail.problem}</p></div>
+          <div><h2>What I built</h2><p>{project.description}</p></div>
+          <dl>
+            <div><dt>Status</dt><dd>{detail.status}</dd></div>
+            <div><dt>My part</dt><dd>{detail.contribution}</dd></div>
+            <div><dt>Built with</dt><dd>{detail.stack.join(', ')}</dd></div>
+          </dl>
+        </section>
+
+        <section className="results">
+          <div className="shell">
+            <h2 className="section-title" data-split>{detail.resultsLabel}</h2>
+            <dl>{project.caseStudy.evidence.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
+            <p>{detail.metricNote}</p>
+          </div>
+        </section>
+
+        <Workflow steps={detail.flow} notes={detail.flowNotes} />
+        {project.id === 'qlora' && <QloraComparison />}
+        {proofs.length > 0 && <Evidence proofs={proofs} />}
+
+        <section className="decisions shell">
+          <h2 className="section-title" data-split>Decisions and why</h2>
+          <ol>{project.caseStudy.decisions.map(item => <li key={item.title}><h3>{item.title}</h3><p>{item.rationale}</p></li>)}</ol>
+        </section>
+
+        <section className="limits shell">
+          <h2>What comes next</h2>
+          <p>{detail.next}</p>
+        </section>
+
+        <a className="next" href={'/work/' + next.id}>
+          <div className="shell">
+            <p>Next project</p>
+            <h2>{nextName}</h2>
+            <Image src={nextCover.src} alt="" width={nextCover.width} height={nextCover.height} sizes="(max-width: 860px) 92vw, 900px" style={{ viewTransitionName: 'project-' + next.id }} />
+          </div>
+        </a>
       </main>
-      <PageFooter />
+      <Footer />
     </>
   );
 }

@@ -209,6 +209,15 @@ export const EXPERIENCE = [
   },
 ];
 
+// Intrinsic dimensions reserve each logo's box before it loads; `optical` evens
+// out their visual weight, since the files carry different amounts of padding.
+export const COMPANY_LOGOS = {
+  'Inception42 · a G42 company': { src: '/logos/inception.svg', alt: 'Inception42', width: 6108, height: 1205, optical: '22px' },
+  'Hewlett Packard Enterprise': { src: '/logos/hpe.svg', alt: 'Hewlett Packard Enterprise', width: 241, height: 42, optical: '30px' },
+  'Micron Technology': { src: '/logos/micron.svg', alt: 'Micron Technology', width: 216, height: 46, optical: '32px' },
+  'Dentsu International': { src: '/logos/dentsu.png', alt: 'dentsu', width: 1080, height: 231, optical: '23px' },
+};
+
 // The one source of truth for capabilities. Skills.jsx renders the headline
 // groups from CAPABILITIES; this longer list backs the résumé.
 export const CAPABILITIES = [

@@ -1,64 +1,64 @@
 'use client';
 
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import comparisons from '@/data/qlora-comparisons.json';
+import { codeSwitchRatio, isEnglish } from '@/lib/codeSwitch';
+import { gsap, hasMotion, useGSAP } from '@/lib/gsap';
 
-// Earlier projects as an index. On a mouse, the hovered project's screenshot
-// follows the pointer so the list stays compact without hiding the work.
-export default function MoreWork({ items }) {
-  const reduce = useReducedMotion();
-  const [active, setActive] = useState(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 28, mass: 0.6 });
-  const sy = useSpring(y, { stiffness: 260, damping: 28, mass: 0.6 });
+// One saved prompt, both recorded answers. Only the opening words are shown.
+const SAMPLE = comparisons[1];
+const ANSWERS = [
+  { label: 'Base model', ratio: codeSwitchRatio(SAMPLE.base), words: SAMPLE.base.replace(/[#*\n]+/g, ' ').trim().split(/\s+/).slice(0, 34) },
+  { label: 'Fine-tuned', ratio: codeSwitchRatio(SAMPLE.finetuned), words: SAMPLE.finetuned.trim().split(/\s+/).slice(0, 34) },
+];
+const CANDIDATES = Array.from({ length: 20 }, (_, i) => i);
+const KEPT = [3, 8, 14];
 
-  const move = event => {
-    const box = event.currentTarget.getBoundingClientRect();
-    x.set(event.clientX - box.left);
-    y.set(event.clientY - box.top);
-  };
-  const shown = items.find(item => item.id === active);
+export default function MoreWork() {
+  const root = useRef(null);
+  const [answer, setAnswer] = useState(1);
+  const shown = ANSWERS[answer];
+
+  useGSAP(() => {
+    if (!hasMotion()) return;
+    // Twenty passages arrive; the reranker keeps three and the rest step back.
+    gsap.timeline({ scrollTrigger: { trigger: '.rerank', start: 'top 78%', once: true } })
+      .from('.rerank span', { y: 26, scaleY: 0.2, duration: 0.6, ease: 'power3.out', stagger: 0.022 })
+      .fromTo('.rerank span:not([data-kept])', { height: 96 }, { height: 62, duration: 0.8, ease: 'power3.inOut' }, 0.75)
+      .fromTo('.rerank span[data-kept]', { height: 96, backgroundColor: '#c3c5cb' }, { height: 124, backgroundColor: '#0a5fd6', duration: 0.8, ease: 'power3.inOut' }, 0.75);
+    gsap.fromTo('.tile-crop img', { y: 0, yPercent: -13.5 }, { y: 0, yPercent: -17, ease: 'none', scrollTrigger: { trigger: '.tile-crop', scrub: true } });
+  }, { scope: root });
 
   return (
-    <div className="more-work" onPointerMove={move} onPointerLeave={() => setActive(null)}>
-      <h3 className="more-work-title">Earlier work</h3>
-      <ol>
-        {items.map(item => (
-          <li key={item.id} onPointerEnter={event => event.pointerType === 'mouse' && setActive(item.id)}>
-            <a href={'/work/' + item.id} onFocus={() => setActive(null)}>
-              <Image className="more-work-thumb" src={item.proofs[0].src} alt="" width={item.proofs[0].width} height={item.proofs[0].height} sizes="96px" />
-              <span className="more-work-name">{item.title}</span>
-              <span className="more-work-cat">{item.detail.category}</span>
-              <span className="more-work-result">{item.detail.preview}</span>
-              <span className="more-work-arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      {!reduce && (
-        <AnimatePresence>
-          {shown && (
-            <motion.div
-              key="preview"
-              className="more-work-preview"
-              style={{ x: sx, y: sy }}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              aria-hidden="true"
-            >
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.div key={shown.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -24 }} transition={{ duration: 0.3 }}>
-                  <Image src={shown.proofs[0].src} alt="" width={shown.proofs[0].width} height={shown.proofs[0].height} sizes="360px" />
-                </motion.div>
-              </AnimatePresence>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      )}
-    </div>
+    <section className="more shell" ref={root} aria-labelledby="more-title">
+      <h2 id="more-title" data-split>Three smaller experiments</h2>
+      <div className="tiles">
+        <article className="tile tile--qlora">
+          <h3><a href="/work/qlora">Teaching a 3B model to mix Arabic and English like a Gulf office does</a></h3>
+          <div className="answer" key={answer}>
+            <p lang="ar" dir="rtl">{shown.words.map((word, i) => <span key={i} style={{ '--i': i }} data-en={isEnglish(word) || undefined}>{word} </span>)}…</p>
+          </div>
+          <div className="answer-foot">
+            <div className="segmented" role="group" aria-label="Choose which model's answer to show" data-value={answer}>
+              {ANSWERS.map((item, i) => <button key={item.label} type="button" aria-pressed={answer === i} onClick={() => setAnswer(i)}>{item.label}</button>)}
+            </div>
+            <p aria-live="polite"><strong>{shown.ratio}%</strong> English terms in this saved answer</p>
+          </div>
+        </article>
+
+        <article className="tile tile--rag">
+          <div className="rerank" aria-hidden="true">{CANDIDATES.map(i => <span key={i} data-kept={KEPT.includes(i) || undefined} />)}</div>
+          <h3><a href="/work/rag-eval">Search finds twenty passages. The answer uses three.</a></h3>
+          <p>A question-answering system over 73 AI papers that scores its own answers.</p>
+        </article>
+
+        <article className="tile tile--trading">
+          <div className="tile-crop"><Image src="/project-proofs/trading-dashboard.png" alt="Pending paper trades, each with a reject and an approve button" width={1600} height={1000} sizes="(max-width: 860px) 200vw, 1200px" /></div>
+          <h3><a href="/work/trading-agent">A trading agent that has to ask first</a></h3>
+          <p>It reads the news and drafts a paper trade. A person approves each one.</p>
+        </article>
+      </div>
+    </section>
   );
 }

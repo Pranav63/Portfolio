@@ -4,7 +4,7 @@ This repository contains the source code for my personal portfolio website, show
 
 ## Features
 
-- **Homepage**: A concise introduction, visual project previews, background summary, field notes, and contact.
+- **Homepage**: Portrait and introduction, three main projects on a 3D laptop, three smaller experiments, the city journey, writing, and contact.
 - **About** (`/about`): Career history, education, portrait, and capabilities linked to project evidence.
 - **Case studies** (`/work/[slug]`): Dedicated project pages with architecture, screenshots, results, limitations, and next-project navigation.
 - **Recorded comparison** (`/work/qlora`): Four saved base-versus-fine-tuned outputs with prompt selection and metric highlighting. No inference service or API key is needed.
@@ -15,8 +15,8 @@ This repository contains the source code for my personal portfolio website, show
 
 - **Frontend**: React.js with Next.js for server-side rendering and routing
 - **Styling**: CSS design tokens, responsive layouts, and accessible native navigation
-- **3D Graphics**: Three.js for interactive 3D elements
-- **Animation**: Framer Motion for smooth, physics-based animations
+- **3D Graphics**: Three.js through React Three Fiber (the laptop and the city journey)
+- **Animation**: GSAP ScrollTrigger and SplitText, Lenis smooth scrolling, and native view transitions
 - **Deployment**: Vercel
 
 ## Getting Started
@@ -47,7 +47,7 @@ To run this project locally, follow these steps:
 
 ## Project Structure
 
-- `/public`: Static assets including images and fonts
+- `/public`: Static assets
 - `/src`: Source code
   - `/components`: Reusable React components
   - `/app`: Next.js App Router pages, metadata, and the contact API
@@ -60,17 +60,24 @@ To run this project locally, follow these steps:
 - `src/data/caseStudies.js`: case-study context, status, and metric qualifications.
 - `src/data/writing.js`: three editorial notes expanded from the original Field Notes. Review the wording before publishing.
 - `src/data/qlora-comparisons.json`: verbatim copy of `qlora-multilingual-finetuning/eval/comparison_results.json`. Update from that source when the experiment changes; the viewer calculates ratios using its benchmark rule.
-- `public/pranav-portrait.png`: existing portrait reused from `archive/images/pranav_pho.png`.
+- `public/pranav-portrait.jpg`: the portrait. `public/pranav-portrait-cutout.webp` is the same photograph with the background removed, in the same 2:3 frame, so the two line up exactly.
+- `public/journey/*.webp`: frames saved from the 3D city scene. Save them again if the scene changes.
 
 Case studies and articles have individual canonical URLs and share metadata. The sitemap includes all published routes.
 
 ## Motion and interaction
 
-- Between Selected Work and About, a four-chapter scroll journey moves from Singapore through a star trail to Abu Dhabi, then opens onto a stylized Abu Dhabi/Dubai panorama. Original procedural geometry includes the Marina Bay Sands SkyPark and infinity pool, planted Supertrees and skyway, ribbed conservatories, sculpted Etihad Towers, a Grand Mosque interpretation, Burj Khalifa, Burj Al Arab, and Dubai Frame. This is an artistic landmark composition, not a geographically accurate map or a claim of work experience in Dubai. Waterfront reflections use a capped render target (768px desktop, 256px mobile); the mobile camera pans toward Dubai for readable silhouettes. Native scrolling, skip navigation, static illustrated reduced-motion/WebGL fallbacks, lazy loading, and offscreen rendering suspension are retained. No external models, photos, or dependencies are added.
-- A shared background runs across the homepage, About, writing, articles, and project case studies. The hero's brain-shaped neural constellation has two folded hemispheres, a central cleft, and a tapered stem, with no circular backdrop. Scrolling disperses it into stars, streaks, and fragments; reversing the scroll reassembles it. Beyond the hero and on other routes, a quieter star field drifts behind the content with scroll parallax. There is no scroll hijacking or pinned section.
-- Background motion runs automatically without a pause/resume button, and rendering stops in hidden tabs. Phones use fewer particles and lower pixel density; reduced motion, low-powered devices, and unavailable/lost WebGL use a still brain on the hero and a still star field elsewhere. No new dependencies or video assets are required.
-- Project preview links and the case-study back link intentionally use native navigation for cross-document View Transitions. Matching screenshot names animate the selected image into the case-study cover in supporting browsers; other browsers navigate normally. Reduced-motion settings disable that transition.
-- Case-study workflow stages are selectable, screenshot viewers use shared-element motion, and recorded QLoRA outputs briefly highlight when the prompt changes.
+Every section is a complete static page first. A small script in `src/app/layout.jsx` then adds two classes to `<html>`, and the styles and components build on them:
+
+- `motion`: the visitor has not asked for reduced motion. Adds Lenis, GSAP reveals, and the hero sequence.
+- `stage`: WebGL 2 and enough memory, cores, and height are available. Adds the two pinned 3D scenes. If a scene fails or loses its context, the class is removed and the static section returns.
+
+The pieces:
+
+- **Hero** (`Hero.jsx`): the name sits behind the cut-out portrait. Scrolling opens the original photograph around it, then lights up the introduction word by word. If the portrait changes, update `HEAD_X` and `HEAD_TOP`.
+- **Selected work** (`Projects.jsx`, `LaptopScene.jsx`): one 3D laptop shows each project. The lid closes and reopens between projects. A click on Case study hands the screen over to the project cover through a cross-document view transition.
+- **City journey** (`CityJourney.jsx`, `CityJourneyScene.jsx`): Singapore to Abu Dhabi and Dubai, modelled in code. It is an artistic composition, not an accurate map, and not a claim of work experience in Dubai. Rendering stops offscreen.
+- Links between pages are plain `<a>` elements on purpose. Cross-document view transitions need real navigation.
 
 ## Contact Form
 
