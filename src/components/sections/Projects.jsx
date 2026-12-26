@@ -1,92 +1,75 @@
-import Image from 'next/image';
+'use client';
+
+import { useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import Image, { getImageProps } from 'next/image';
+import { ArrowUpRightIcon as ArrowUpRight } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
 import { PROJECTS } from '@/data/portfolio';
 import { CASE_STUDIES } from '@/data/caseStudies';
-import SpotlightCard from '@/components/reactbits/SpotlightCard';
-import Reveal from '@/components/ui/Reveal';
-import MoreWork from '@/components/sections/MoreWork';
-import Stat from '@/components/ui/Stat';
+import useScene, { STACKED } from '@/lib/useScene';
+import SceneBoundary from '@/components/visuals/SceneBoundary';
 
-const SPOTLIGHT = { spotlightColor: '#8a5cff', intensity: 0.22, spotlightSize: 420, borderGlow: 0.8 };
-const host = url => new URL(url).host;
+const LaptopScene = dynamic(() => import('@/components/visuals/LaptopScene'), { ssr: false });
 
-// The first project leads, the next two sit as a pair, and the earlier work
-// becomes an index. Order in PROJECTS decides the hierarchy.
+const LEAD = PROJECTS.slice(0, 4);
+const SCREENS = LEAD.map(({ proofs: [cover] }) => getImageProps({ src: cover.src, alt: '', width: 1920, height: 1200 }).props.src);
+
+// Where the scene holds still, in stage progress: under the title, then once per project.
+const HOLDS = [[0.05, 0.1], [0.19, 0.31], [0.42, 0.54], [0.65, 0.77], [0.88, 1]];
+// Copy shows just inside the holds, so text and laptop agree; -1 is the title.
+const chapterAt = p => { const at = HOLDS.findIndex(([from, to]) => p >= from - 0.02 && p < to + 0.015); return at < 0 ? (p < 0.1 ? -1 : null) : at - 1; };
+
 export default function Projects() {
-  const [featured, ...rest] = PROJECTS;
-  const pair = rest.slice(0, 2);
-  const earlier = rest.slice(2);
+  const section = useRef(null);
+  const corners = useRef(null);
+  const handover = useRef(null);
+  const [chapter, setChapter] = useState(-1);
+  const { enabled, near, visible, progress, fail, seek } = useScene(section, p => setChapter(chapterAt(p)));
+
+  // The laptop is WebGL, so an empty box takes the screen's place and name for
+  // the page transition: the case-study cover then grows out of the laptop.
+  const handOver = id => {
+    const rect = enabled && corners.current?.();
+    if (!rect) return;
+    Object.assign(handover.current.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', viewTransitionName: 'project-' + id });
+  };
+
   return (
-    <section id="projects" className="projects-section">
-      <div className="page-shell">
-        <header className="projects-head">
-          <h2>Built. Measured. Explained.</h2>
-          <p>Working systems, each with its evaluation and the limits it still has.</p>
+    <section id="projects" className="work" ref={section} data-live={enabled} aria-label="Selected work">
+      <div className="work-stage">
+        {enabled && near && (
+          <div className="work-canvas" aria-hidden="true">
+            <SceneBoundary onFailure={fail}>
+              <LaptopScene progress={progress} holds={HOLDS} visible={visible} compact={innerWidth < 861 || matchMedia(STACKED).matches} screens={SCREENS} corners={corners} onFailure={fail} />
+            </SceneBoundary>
+          </div>
+        )}
+        <div ref={handover} className="work-handover" aria-hidden="true" />
+        <header className="work-title" data-active={chapter === -1}>
+          <h2>Selected work</h2>
+          <p>Each case study covers what I measured, and what is still missing.</p>
         </header>
-
-        <Reveal>
-          <Featured project={featured} detail={CASE_STUDIES[featured.id]} />
-        </Reveal>
-
-        <div className="work-pair">
-          {pair.map((project, i) => (
-            <Reveal key={project.id} delay={i * 0.08}>
-              <Tile project={project} detail={CASE_STUDIES[project.id]} />
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal>
-          <MoreWork items={earlier.map(project => ({ ...project, detail: CASE_STUDIES[project.id] }))} />
-        </Reveal>
+        {LEAD.map((project, index) => {
+          const detail = CASE_STUDIES[project.id];
+          const [name, kind] = project.title.split(': ');
+          const [cover] = project.proofs;
+          return (
+            <article key={project.id} className="work-item" data-side={index % 2 ? 'right' : 'left'} data-active={chapter === index} onFocus={() => enabled && chapter !== index && seek((HOLDS[index + 1][0] + HOLDS[index + 1][1]) / 2)}>
+              <Image className="work-still" src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(max-width: 860px) 92vw, 640px" />
+              <div className="work-copy">
+                <h3>{name}</h3>
+                {kind && <p className="work-kind">{kind}</p>}
+                <p className="work-lead">{project.subtitle}.</p>
+                <p className="work-note">{detail.preview}.</p>
+                <div className="work-actions">
+                  <a className="button" href={'/work/' + project.id} onClick={() => handOver(project.id)} aria-label={'Read the ' + name + ' case study'}>Case study</a>
+                  {project.live && <a className="button button--quiet" href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
-  );
-}
-
-function Featured({ project, detail }) {
-  const [main, second] = project.proofs;
-  return (
-    <SpotlightCard className="work-feature" {...SPOTLIGHT}>
-      <div className="work-feature-media" style={{ viewTransitionName: 'project-' + project.id }}>
-        <figure className="work-frame">
-          <figcaption>{host(project.live ?? project.github)}</figcaption>
-          <Image src={main.src} alt={main.alt} width={main.width} height={main.height} sizes="(max-width: 860px) 92vw, 720px" />
-        </figure>
-        {second && (
-          <figure className="work-frame work-frame--float" aria-hidden="true">
-            <Image src={second.src} alt="" width={second.width} height={second.height} sizes="320px" />
-          </figure>
-        )}
-      </div>
-      <div className="work-feature-copy">
-        <p className="work-meta"><span>{detail.category}</span>{detail.status}</p>
-        <h3><a className="work-link" href={'/work/' + project.id}>{project.title}</a></h3>
-        <p className="work-lead">{project.subtitle}</p>
-        <dl className="work-stats">
-          {project.caseStudy.evidence.map(item => (
-            <div key={item.label}><dt>{item.label}</dt><dd><Stat value={item.value} /></dd></div>
-          ))}
-        </dl>
-        <div className="work-actions">
-          <span className="work-cta">Read the case study <span aria-hidden="true">→</span></span>
-          {project.live && <a className="work-live" href={project.live} target="_blank" rel="noreferrer">Live demo <span aria-hidden="true">↗</span></a>}
-        </div>
-      </div>
-    </SpotlightCard>
-  );
-}
-
-function Tile({ project, detail }) {
-  const cover = project.proofs[0];
-  return (
-    <SpotlightCard className="work-tile" {...SPOTLIGHT}>
-      <figure className="work-frame" style={{ viewTransitionName: 'project-' + project.id }}>
-        <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(max-width: 860px) 92vw, 600px" />
-      </figure>
-      <p className="work-meta"><span>{detail.category}</span>{detail.status}</p>
-      <h3><a className="work-link" href={'/work/' + project.id}>{project.title}</a></h3>
-      <p className="work-lead">{detail.preview}</p>
-      <span className="work-cta">Read the case study <span aria-hidden="true">→</span></span>
-    </SpotlightCard>
   );
 }

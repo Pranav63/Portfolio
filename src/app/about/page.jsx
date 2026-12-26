@@ -1,6 +1,6 @@
+import Image from 'next/image';
 import Navigation from '@/components/ui/Navigation';
-import PageFooter from '@/components/ui/PageFooter';
-import About from '@/components/sections/About';
+import Footer from '@/components/ui/Footer';
 import Experience from '@/components/sections/Experience';
 import Skills from '@/components/sections/Skills';
 
@@ -9,5 +9,24 @@ const description = 'From analytics and manufacturing in Singapore to applied AI
 export const metadata = { title, description, alternates: { canonical: '/about' }, openGraph: { title, description, url: '/about' }, twitter: { title, description } };
 
 export default function AboutPage() {
-  return <><Navigation /><main id="main" className="about-page"><header className="page-shell page-heading"><p className="section-label">Background & practice</p><h1>The work behind the work.</h1><p className="page-lead">Six years across analytics, manufacturing, enterprise software, and applied AI.</p></header><About full /><Experience /><Skills /></main><PageFooter /></>;
+  return (
+    <>
+      <Navigation />
+      <main id="main">
+        <header className="about-head shell">
+          <div>
+            <h1 className="page-title"><span>From factory floors to applied AI</span></h1>
+            <div className="about-story">
+              <p>I started in analytics at Dentsu, worked on manufacturing systems at Micron, and built enterprise AI at Hewlett Packard Enterprise. Today I&apos;m an Applied AI Scientist at Inception42 in Abu Dhabi.</p>
+              <p>That path shapes how I work: understand the operating problem, build a measurable experiment, and make the result usable by the people who depend on it.</p>
+            </div>
+          </div>
+          <figure className="about-portrait"><Image src="/pranav-portrait.jpg" alt="Pranav Arora sitting on marble steps in front of arched windows and bougainvillea" width={1067} height={1600} sizes="(max-width: 860px) 90vw, 480px" priority /></figure>
+        </header>
+        <Experience />
+        <Skills />
+      </main>
+      <Footer />
+    </>
+  );
 }
