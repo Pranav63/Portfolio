@@ -41,7 +41,7 @@ export default async function ArticlePage({ params }) {
           <footer>
             <h2>The project behind this note</h2>
             <a className="button" href={'/work/' + project.id}>{project.title}</a>
-            <a className="button button--quiet" href={article.source} target="_blank" rel="noreferrer">Source on GitHub</a>
+            {article.source && <a className="button button--quiet" href={article.source} target="_blank" rel="noreferrer">Source on GitHub</a>}
           </footer>
         </article>
       </main>

@@ -11,12 +11,13 @@ import SceneBoundary from '@/components/visuals/SceneBoundary';
 
 const LaptopScene = dynamic(() => import('@/components/visuals/LaptopScene'), { ssr: false });
 
-const LEAD = PROJECTS.slice(0, 3);
+const LEAD = PROJECTS.slice(0, 4);
 const SCREENS = LEAD.map(({ proofs: [cover] }) => getImageProps({ src: cover.src, alt: '', width: 1920, height: 1200 }).props.src);
 
-// Which copy is up for a given stage progress; -1 is the opening title.
-// These sit just inside the holds in LaptopScene, so text and laptop agree.
-const chapterAt = p => (p < 0.1 ? -1 : p < 0.37 ? 0 : p < 0.47 ? null : p < 0.68 ? 1 : p < 0.78 ? null : 2);
+// Where the scene holds still, in stage progress: under the title, then once per project.
+const HOLDS = [[0.05, 0.1], [0.19, 0.31], [0.42, 0.54], [0.65, 0.77], [0.88, 1]];
+// Copy shows just inside the holds, so text and laptop agree; -1 is the title.
+const chapterAt = p => { const at = HOLDS.findIndex(([from, to]) => p >= from - 0.02 && p < to + 0.015); return at < 0 ? (p < 0.1 ? -1 : null) : at - 1; };
 
 export default function Projects() {
   const section = useRef(null);
@@ -34,12 +35,12 @@ export default function Projects() {
   };
 
   return (
-    <section id="projects" className="work" ref={section} data-live={enabled}>
+    <section id="projects" className="work" ref={section} data-live={enabled} aria-label="Selected work">
       <div className="work-stage">
         {enabled && near && (
           <div className="work-canvas" aria-hidden="true">
             <SceneBoundary onFailure={fail}>
-              <LaptopScene progress={progress} visible={visible} compact={innerWidth < 861 || matchMedia(STACKED).matches} screens={SCREENS} corners={corners} onFailure={fail} />
+              <LaptopScene progress={progress} holds={HOLDS} visible={visible} compact={innerWidth < 861 || matchMedia(STACKED).matches} screens={SCREENS} corners={corners} onFailure={fail} />
             </SceneBoundary>
           </div>
         )}
@@ -53,7 +54,7 @@ export default function Projects() {
           const [name, kind] = project.title.split(': ');
           const [cover] = project.proofs;
           return (
-            <article key={project.id} className="work-item" data-side={index % 2 ? 'right' : 'left'} data-active={chapter === index} onFocus={() => enabled && chapter !== index && seek([0.25, 0.57, 0.9][index])}>
+            <article key={project.id} className="work-item" data-side={index % 2 ? 'right' : 'left'} data-active={chapter === index} onFocus={() => enabled && chapter !== index && seek((HOLDS[index + 1][0] + HOLDS[index + 1][1]) / 2)}>
               <Image className="work-still" src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(max-width: 860px) 92vw, 640px" />
               <div className="work-copy">
                 <h3>{name}</h3>

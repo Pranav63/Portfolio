@@ -33,7 +33,7 @@
 .workflow-line { margin-top: clamp(40px, 5vw, 72px); height: 3px; border-radius: 3px; background: var(--fill); overflow: hidden; }
 .workflow-line i { display: block; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; }
 .workflow ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px clamp(20px, 3vw, 48px); }
-.workflow button { width: 100%; padding: 20px 0 6px; text-align: left; font-size: var(--t-3); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; color: #6c6e76; transition: color .25s ease; }
+.workflow button { width: 100%; padding: 20px 0 6px; text-align: left; font-size: var(--t-3); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; color: var(--ink-3); transition: color .25s ease; }
 .workflow [data-active='true'] button { color: var(--ink); }
 .workflow-note { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
 .workflow [data-active='true'] .workflow-note { opacity: 1; visibility: visible; transition: opacity .5s ease; }
@@ -47,7 +47,7 @@
 .viewer[open] { display: flex; flex-direction: column; }
 .viewer-bar { display: flex; align-items: center; gap: 12px; padding: 12px var(--gutter); }
 .viewer-bar p { margin-right: auto; font-weight: 500; }
-.viewer-close { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; background: var(--ink); color: #fff; transition: transform .2s var(--ease-out); }
+.viewer-close { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; background: var(--ink); color: var(--ground); transition: transform .2s var(--ease-out); }
 .viewer-close:active { transform: scale(.95); }
 .viewer-close svg { width: 16px; height: 16px; }
 .viewer-media { flex: 1; min-height: 0; overflow: auto; display: grid; padding: 8px var(--gutter) 28px; overscroll-behavior: contain; }
@@ -61,17 +61,17 @@
 .comparison-controls > label:first-child { font-size: var(--t-small); font-weight: 500; display: grid; gap: 7px; }
 .comparison-controls select { appearance: none; min-height: 50px; padding: 0 46px 0 18px; border: 0; border-radius: var(--r-field); background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231a1b1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat right 18px center; font-size: var(--t-body); }
 .highlight-toggle { display: flex; align-items: center; gap: 10px; min-height: 50px; }
-.highlight-toggle input { width: 20px; height: 20px; accent-color: var(--blue); }
+.highlight-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
 .comparison [lang='ar'] { font-family: -apple-system, 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', 'Segoe UI', sans-serif; letter-spacing: 0; }
 .comparison-prompt { margin-top: 32px; font-size: var(--t-2); font-weight: 600; line-height: 1.5; }
 .comparison-grid { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .comparison-grid article { border-radius: var(--r-tile); padding: clamp(22px, 2.6vw, 36px); background: var(--fill); }
-.comparison-grid article:last-child { background: #dfe8f5; }
+.comparison-grid article:last-child { background: var(--tint); }
 .comparison-model h3 { font-size: var(--t-3); letter-spacing: -.02em; }
 .comparison-model span { font-size: var(--t-2); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .comparison-model small { font-size: var(--t-small); font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .comparison-output { margin-top: 20px; line-height: 2; white-space: pre-line; overflow-wrap: anywhere; }
-.comparison mark { background: none; color: var(--blue); font-weight: 500; }
+.comparison mark { background: none; color: var(--accent); font-weight: 500; }
 .metric-method { margin: 28px 0; max-width: 66ch; }
 .metric-method summary { cursor: pointer; font-weight: 500; padding-block: 10px; }
 .metric-method p { color: var(--ink-2); }
@@ -104,6 +104,7 @@
 .job { margin-top: clamp(56px, 7vw, 104px); display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px clamp(32px, 6vw, 96px); align-items: start; }
 .job header { position: sticky; top: calc(var(--nav-h) + 32px); }
 .job header img { height: var(--logo-h); width: auto; filter: brightness(0); margin-bottom: 20px; }
+html[data-theme='dark'] .job header img { filter: brightness(0) invert(1); }
 .job h3 { font-size: var(--t-3); letter-spacing: -.02em; }
 .job header p { color: var(--ink-2); }
 .job ul { display: grid; gap: 22px; }

@@ -16,7 +16,7 @@ const CHAPTERS = [
   },
   { city: 'July 2026', years: 'Singapore to Abu Dhabi', body: 'Seven years in one city, then a move west.' },
   { city: 'Abu Dhabi', years: '2026 to now', body: 'Applied AI Scientist at Inception42. We turn government policy into machine-readable rules, build the agents that work with them, and test every release before it ships.' },
-  { city: 'Dubai', years: 'Down the road', body: 'I built Ishara for the Dubai Chamber’s Create AI Agents Championship. It books sign language interpreters for Deaf residents.', link: { href: '/work/ishara', label: 'See how Ishara works' } },
+  { city: 'Dubai', years: 'Down the road', body: 'I built Ishara for the Dubai Chamber’s Create AI Agents Championship. It helps Deaf residents talk to staff at a counter, and books interpreters.', link: { href: '/work/ishara', label: 'See how Ishara works' } },
 ];
 const chapterAt = p => (p < 0.2 ? 0 : p < 0.26 ? null : p < 0.49 ? 1 : p < 0.62 ? null : p < 0.76 ? 2 : p < 0.82 ? null : 3);
 

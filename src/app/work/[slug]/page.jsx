@@ -42,7 +42,7 @@ export default async function WorkPage({ params }) {
           <p>{project.subtitle}.</p>
           <div className="case-actions">
             {project.live && <a className="button" href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
-            <a className={'button' + (project.live ? ' button--quiet' : '')} href={project.github} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" weight="bold" /></a>
+            {project.github && <a className={'button' + (project.live ? ' button--quiet' : '')} href={project.github} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
           </div>
         </header>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import ThemeMenu from './ThemeMenu';
 
 const LINKS = [
   { label: 'Work', href: '/#projects', id: 'projects', match: '/work' },
@@ -46,8 +47,11 @@ export default function Navigation() {
     <header className="nav">
       <a className="nav-brand" href="/">Pranav Arora</a>
       <nav className="nav-links" aria-label="Primary">{links}</nav>
-      <a className="nav-resume" href="/Pranav_Arora.pdf" target="_blank" rel="noreferrer">Résumé</a>
-      <button className="nav-toggle" type="button" aria-haspopup="dialog" aria-expanded={open} aria-label="Open menu" onClick={() => { menu.current.showModal(); setOpen(true); }}><i /><i /></button>
+      <div className="nav-end">
+        <ThemeMenu />
+        <a className="nav-resume" href="/Pranav_Arora.pdf" target="_blank" rel="noreferrer">Résumé</a>
+        <button className="nav-toggle" type="button" aria-haspopup="dialog" aria-expanded={open} aria-label="Open menu" onClick={() => { menu.current.showModal(); setOpen(true); }}><i /><i /></button>
+      </div>
       <dialog className="nav-menu" ref={menu} aria-label="Menu" onClose={() => setOpen(false)}>
         <button className="nav-toggle" type="button" aria-label="Close menu" onClick={() => menu.current.close()}><i /><i /></button>
         <nav aria-label="Primary, mobile">{links}<a href="/Pranav_Arora.pdf" target="_blank" rel="noreferrer" style={{ '--i': 4 }}>Résumé</a></nav>

@@ -3,7 +3,7 @@ import Footer from '@/components/ui/Footer';
 import Writing from '@/components/sections/Writing';
 
 const title = 'Writing | Pranav Arora';
-const description = 'Notes on retrieval evaluation, human approval in agentic systems, and Arabic-English fine-tuning.';
+const description = 'Notes on checking what AI models claim, designing around their mistakes, and measuring small experiments honestly.';
 export const metadata = { title, description, alternates: { canonical: '/writing' }, openGraph: { title, description, url: '/writing' }, twitter: { title, description } };
 
 export default function WritingPage() {

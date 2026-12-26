@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Image from 'next/image';
+import { PROJECTS } from '@/data/portfolio';
 import comparisons from '@/data/qlora-comparisons.json';
 import { codeSwitchRatio, isEnglish } from '@/lib/codeSwitch';
 import { gsap, hasMotion, useGSAP } from '@/lib/gsap';
@@ -12,6 +13,7 @@ const ANSWERS = [
   { label: 'Base model', ratio: codeSwitchRatio(SAMPLE.base), words: SAMPLE.base.replace(/[#*\n]+/g, ' ').trim().split(/\s+/).slice(0, 34) },
   { label: 'Fine-tuned', ratio: codeSwitchRatio(SAMPLE.finetuned), words: SAMPLE.finetuned.trim().split(/\s+/).slice(0, 34) },
 ];
+const EARLIER = PROJECTS.slice(-2);
 const CANDIDATES = Array.from({ length: 20 }, (_, i) => i);
 const KEPT = [3, 8, 14];
 
@@ -26,7 +28,7 @@ export default function MoreWork() {
     gsap.timeline({ scrollTrigger: { trigger: '.rerank', start: 'top 78%', once: true } })
       .from('.rerank span', { y: 26, scaleY: 0.2, duration: 0.6, ease: 'power3.out', stagger: 0.022 })
       .fromTo('.rerank span:not([data-kept])', { height: 96 }, { height: 62, duration: 0.8, ease: 'power3.inOut' }, 0.75)
-      .fromTo('.rerank span[data-kept]', { height: 96, backgroundColor: '#c3c5cb' }, { height: 124, backgroundColor: '#0a5fd6', duration: 0.8, ease: 'power3.inOut' }, 0.75);
+      .fromTo('.rerank span[data-kept]', { height: 96 }, { height: 124, duration: 0.8, ease: 'power3.inOut' }, 0.75);
     gsap.fromTo('.tile-crop img', { y: 0, yPercent: -13.5 }, { y: 0, yPercent: -17, ease: 'none', scrollTrigger: { trigger: '.tile-crop', scrub: true } });
   }, { scope: root });
 
@@ -59,6 +61,9 @@ export default function MoreWork() {
           <p>It reads the news and drafts a paper trade. A person approves each one.</p>
         </article>
       </div>
+      <ul className="earlier" aria-label="Earlier research">
+        {EARLIER.map(project => <li key={project.id}><a href={'/work/' + project.id}><h3>{project.title.split(': ')[0]}</h3><p>{project.subtitle}.</p></a></li>)}
+      </ul>
     </section>
   );
 }

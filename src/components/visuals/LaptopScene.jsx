@@ -4,46 +4,30 @@ import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { isDark, onTheme } from '@/lib/theme';
+import { roundedRect, slab } from './shapes';
 
 const { smoothstep, damp, lerp } = THREE.MathUtils;
 const W = 3.6, D = 2.42, BASE = 0.085, LID = 0.05, OPEN = 1.9;
 const SCREEN_W = 3.42, SCREEN_H = SCREEN_W / 1.6;
 
-// The scroll script, in stage progress. Each project holds still long enough to
-// read; between two projects the lid closes, the laptop crosses, and it reopens.
-export const HOLDS = [[0.16, 0.34], [0.5, 0.65], [0.81, 1]];
+const SIDES = [0, 1, -1, 1, -1];
 
-function pose(p) {
-  const first = smoothstep(p, 0.03, HOLDS[0][0]);
-  let index = 0, side = 1, lid = first, travel = 0;
-  for (let i = 1; i < HOLDS.length; i++) {
-    const from = HOLDS[i - 1][1], to = HOLDS[i][0];
+// The scroll script, in stage progress. The lid opens under the title, then each
+// project holds still long enough to read (`holds`, from Projects.jsx). In between,
+// the lid closes, the laptop crosses, and it reopens on the next one.
+function pose(p, holds) {
+  let index = 0, side = 0, lid = smoothstep(p, -0.02, holds[0][0]), travel = 0;
+  for (let i = 1; i < holds.length; i++) {
+    const from = holds[i - 1][1], to = holds[i][0];
     if (p <= from) break;
     const t = Math.min(1, (p - from) / (to - from));
-    const was = i % 2 ? 1 : -1;
-    side = lerp(was, -was, smoothstep(t, 0.12, 0.88));
-    lid = 1 - smoothstep(t, 0, 0.42) + smoothstep(t, 0.58, 1);
-    travel = Math.sin(t * Math.PI);
-    if (t > 0.5) index = i;
+    side = lerp(SIDES[i - 1], SIDES[i], smoothstep(t, 0.12, 0.88));
+    if (i > 1) lid = 1 - smoothstep(t, 0, 0.42) + smoothstep(t, 0.58, 1);
+    travel = i > 1 ? Math.sin(t * Math.PI) : 0;
+    if (t > 0.5) index = i - 1;
   }
-  return { index, side: side * first, lid, travel, first };
-}
-
-function roundedRect(w, h, r) {
-  const x = w / 2, y = h / 2, shape = new THREE.Shape();
-  shape.moveTo(-x + r, -y); shape.lineTo(x - r, -y); shape.absarc(x - r, -y + r, r, -Math.PI / 2, 0);
-  shape.lineTo(x, y - r); shape.absarc(x - r, y - r, r, 0, Math.PI / 2);
-  shape.lineTo(-x + r, y); shape.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI);
-  shape.lineTo(-x, -y + r); shape.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
-  return shape;
-}
-
-// A slab lying flat, its underside at y = 0.
-function slab(w, d, h, r, bevel) {
-  const geometry = new THREE.ExtrudeGeometry(roundedRect(w - bevel * 2, d - bevel * 2, r - bevel), {
-    depth: h - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 5, curveSegments: 20,
-  });
-  return geometry.rotateX(-Math.PI / 2).translate(0, bevel, 0);
+  return { index, side, lid, travel };
 }
 
 function screenGeometry() {
@@ -73,7 +57,7 @@ function shadowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function Laptop({ progress, compact, screens, corners }) {
+function Laptop({ progress, holds, compact, screens, corners }) {
   const rig = useRef(), lid = useRef(), keys = useRef(), shadow = useRef(), panel = useRef(), screenMaterial = useRef();
   const smoothed = useRef(progress.current);
   const pointer = useRef([0, 0, 0, 0]);
@@ -105,11 +89,14 @@ function Laptop({ progress, compact, screens, corners }) {
     const generator = new THREE.PMREMGenerator(gl);
     const environment = generator.fromScene(new RoomEnvironment(), 0.03).texture;
     scene.environment = environment;
+    const dim = () => { scene.environmentIntensity = isDark() ? 0.5 : 1; };
+    dim();
+    const stop = onTheme(dim);
     generator.dispose();
     const matrix = new THREE.Matrix4();
     layout.forEach(([x, z, w, d], i) => keys.current.setMatrixAt(i, matrix.makeScale(w, 0.02, d).setPosition(x, BASE + 0.008, z - 0.92)));
     keys.current.instanceMatrix.needsUpdate = true;
-    return () => { environment.dispose(); Object.values(parts).forEach(part => part.dispose()); };
+    return () => { stop(); environment.dispose(); Object.values(parts).forEach(part => part.dispose?.()); };
   }, [gl, scene, textures, layout, parts]);
 
   useEffect(() => {
@@ -134,16 +121,16 @@ function Laptop({ progress, compact, screens, corners }) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     smoothed.current = damp(smoothed.current, progress.current, 9, dt);
-    const { index, side, lid: open, travel, first } = pose(smoothed.current);
+    const { index, side, lid: open, travel } = pose(smoothed.current, holds);
     const point = pointer.current;
     point[2] = damp(point[2], point[0], 4, dt); point[3] = damp(point[3], point[1], 4, dt);
 
     // Fit the laptop to its half of the screen whatever the window shape.
     const view = 2 * 11 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const width = view * size.width / size.height;
-    const scale = compact ? Math.min(width * 0.84 / W, view * 0.3 / 2.1) : Math.min(width * 0.465 / W, view * 0.6 / 2.2);
+    const scale = compact ? Math.min(width * 0.84 / W, view * 0.3 / 2.1) : Math.min(width * 0.465 / W, view * 0.6 / 2.2) * lerp(0.94, 1, Math.abs(side));
     rig.current.scale.setScalar(scale);
-    rig.current.position.set(compact ? 0 : side * width * 0.2, compact ? lerp(-0.6, view * 0.035, first) : lerp(-1.75, -1.35, first) + travel * 0.3, 0);
+    rig.current.position.set(compact ? 0 : side * width * 0.2, compact ? view * lerp(-0.1, 0.035, Math.abs(side)) : lerp(-1.95, -1.35, Math.abs(side)) + travel * 0.3, 0);
     rig.current.rotation.set(lerp(0.32, 0.17, open) + point[3] * 0.08, -side * (compact ? 0.2 : 0.34) + point[2] * 0.16, 0);
 
     lid.current.rotation.x = -OPEN * open;

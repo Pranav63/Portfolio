@@ -32,8 +32,8 @@ export const metadata = {
 };
 
 export const viewport = {
-  colorScheme: 'light',
-  themeColor: '#f5f5f7',
+  colorScheme: 'light dark',
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f5f5f7' }, { media: '(prefers-color-scheme: dark)', color: '#0b0c10' }],
 };
 
 // Person schema so a search result carries the role and employer, not just the title tag.
@@ -51,7 +51,13 @@ const PERSON_SCHEMA = {
 // Decided before first paint so the page never changes height after loading:
 // `motion` turns on scroll-driven layouts, `stage` additionally turns on the WebGL ones.
 // Without either class every section is a complete, static page.
+// The saved appearance is applied here too, so the page never flashes the wrong one.
 const CAPABILITIES = `(function(d){
+  var saved = {}, dark = matchMedia('(prefers-color-scheme: dark)');
+  try { saved = JSON.parse(localStorage.getItem('theme')) || {}; } catch (e) {}
+  d.dataset.mode = saved.mode || 'auto'; d.dataset.accent = saved.accent || 'blue';
+  function resolve() { d.dataset.theme = d.dataset.mode === 'auto' ? (dark.matches ? 'dark' : 'light') : d.dataset.mode; }
+  resolve(); dark.addEventListener('change', function () { resolve(); dispatchEvent(new Event('themechange')); });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   d.classList.add('motion');
   if (innerHeight < 560 || navigator.hardwareConcurrency <= 2 || navigator.deviceMemory < 4) return;
