@@ -1,4 +1,4 @@
-// Shown in this order. The first four are on the laptop.
+// Shown in this order. The first five are on the laptop.
 export const PROJECTS = [
   {
     id: 'ishara',
@@ -25,6 +25,33 @@ export const PROJECTS = [
       { src: '/project-proofs/ishara-tests.png', width: 1600, height: 1000, alt: 'Ishara test results page: 85.1% of signs read right, 76.5% of messages fully right, 89.2% of simulated visits booked', caption: 'The public test results page' },
     ],
     live: 'https://ishara-tan.vercel.app',
+  },
+  {
+    id: 'mirraya',
+    title: 'Mirraya: Virtual Fitting Room, Built With the Mirraya Team',
+    subtitle: 'Finds a shopper’s size from one photo and shows the clothes on their own body, inside the online store',
+    description:
+      'A shopper adds height, weight and one photo on the product page. Mirraya picks the size from the store’s own chart, then shows the garment on that person. The retailer gets a dashboard of the sizes shoppers needed, the ones the store does not make, and the returns.',
+    metrics: ['Live on Be Athletica', 'Shopify + Other Stores', 'No Photos on Servers'],
+    caseStudy: {
+      evidence: [
+        { value: '1 photo', label: 'plus height and weight is all a shopper gives' },
+        { value: '~10 s', label: 'to see the garment on their own body' },
+        { value: '0', label: 'shopper photos kept on the servers' },
+      ],
+      decisions: [
+        { title: 'Size first, picture second', rationale: 'The size comes from the shopper’s measurements and the store’s own chart. The try-on picture is added on top and never changes it.' },
+        { title: 'Ask before the photo', rationale: 'Shoppers agree to a short notice first. They can blur their face on the phone, and only the blurred photo leaves it.' },
+        { title: 'Turn a bad photo away', rationale: 'A cropped, dark or two-person photo gives a wrong size, so the shopper gets a tip and another try.' },
+      ],
+    },
+    highlights: ['No account and no app: it runs inside the product page'],
+    proofs: [
+      { src: '/project-proofs/mirraya-home.png', width: 1600, height: 1000, alt: 'Mirraya home page: The fitting room your online store is missing, beside a mirror showing one shopper in different clothes', caption: 'mirraya.ai, where one shopper tries on several garments' },
+      { src: '/project-proofs/mirraya-dashboard.png', width: 1600, height: 1000, alt: 'Mirraya retailer dashboard showing which sizes were recommended and how often', caption: 'The retailer dashboard, shown here with the demo store on mirraya.ai' },
+    ],
+    live: 'https://mirraya.ai',
+    liveLabel: 'Visit site',
   },
   {
     id: 'munaqasa',
@@ -135,12 +162,12 @@ export const PROJECTS = [
     subtitle: 'Answers questions from research papers and measures answer quality',
     description:
       'A question-answering system over 73 AI research papers: hybrid search, reranking, and a dashboard that tracks answer quality and speed.',
-    metrics: ['3.6 / 5 Judge Score', '~950ms Avg Query', '10-query Evaluation'],
+    metrics: ['3.58 / 5 Judge Score', '2,749 ms Avg Query', '12-query Evaluation'],
     caseStudy: {
       evidence: [
-        { value: '3.6 / 5', label: 'average judge score' },
-        { value: '60%', label: 'queries scoring 4-5' },
-        { value: '~950ms', label: 'average query time' },
+        { value: '3.58 / 5', label: 'average judge score' },
+        { value: '67%', label: 'of 12 answers scored 4 or 5' },
+        { value: '2,749 ms', label: 'average query time, pulled up by three slow queries' },
       ],
       decisions: [
         { title: 'Search by keywords and meaning', rationale: 'Keyword search catches exact technical terms while embeddings find passages with similar meaning.' },
@@ -148,7 +175,7 @@ export const PROJECTS = [
         { title: 'Show quality over time', rationale: 'Every query, response time and judge score is logged, surfacing weak answers and corpus gaps.' },
       ],
     },
-    highlights: ['10-query evaluation reported in the repository'],
+    highlights: ['Every query, its time and its judge score is on the dashboard'],
     proofs: [
       { src: '/project-proofs/rag-query.png', width: 3280, height: 1700, alt: 'RAG system query page showing a generated answer and retrieved research papers', caption: 'Query and retrieved evidence' },
       { src: '/project-proofs/rag-evaluation.png', width: 3348, height: 1688, alt: 'RAG evaluation dashboard showing answer quality and latency metrics', caption: 'Evaluation and latency dashboard' },
@@ -185,12 +212,12 @@ export const PROJECTS = [
     title: 'Mizan: Arabic-English Policy Benchmark',
     subtitle: 'Tests whether a policy clause keeps its meaning across English, Arabic and mixed text',
     description:
-      'A benchmark that classifies policy clauses as obligations, prohibitions, permissions, definitions or procedures, in English, Modern Standard Arabic and mixed-language versions of the same clause. It compares a local 4B model scored by direct option logits with a hosted GPT baseline.',
-    metrics: ['60 / 60 Both Models', '307ms vs 1,207ms Median', '$0.04 Full GPT Run'],
+      'Two models label the same policy clauses as obligations, prohibitions, permissions, definitions or procedures, in English, Modern Standard Arabic and a mix of both. The results sit on a balance that tips by accuracy, answer time or cost, and every one of the 60 clauses can be opened and read in all three languages.',
+    metrics: ['60 / 60 Both Models', '307 ms vs 1.21 s Median', '$0.04 Full GPT Run'],
     caseStudy: {
       evidence: [
         { value: '60 / 60', label: 'correct for both models on the starter set' },
-        { value: '307ms', label: 'local median latency (GPT: 1,207ms)' },
+        { value: '307 ms', label: 'median answer time for the local model (GPT: 1.21 s)' },
         { value: '$0.04', label: 'estimated GPT cost for all 60 clauses' },
       ],
       decisions: [
@@ -201,7 +228,8 @@ export const PROJECTS = [
     },
     highlights: ['Both models scored 100% on a synthetic starter set: the next step is a harder, reviewed one'],
     proofs: [
-      { src: '/project-proofs/mizan-live-run.png', width: 1440, height: 1100, alt: 'Mizan overview showing a live benchmark run with per-language accuracy for the local model and GPT, agreement across languages and median response time', caption: 'A live run: per-language accuracy for both models' },
+      { src: '/project-proofs/mizan-balance.png', width: 1600, height: 1000, alt: 'Mizan overview: a chrome balance holding a green ball for the local model and a copper ball for GPT, level at 100% accuracy each, beside response time, cost and language agreement', caption: 'The live run on the balance. SemIf is the local model' },
+      { src: '/project-proofs/mizan-times.png', width: 1600, height: 1000, alt: 'Mizan response times with one dot per answer: half of the local answers arrive within 307 ms, half of the GPT answers within 1.21 s', caption: 'One dot for every answer in the live run' },
     ],
     github: 'https://github.com/Pranav63/mizan',
   },
@@ -210,7 +238,7 @@ export const PROJECTS = [
     title: 'Research Memory Lab',
     subtitle: 'A research workspace that keeps cited evidence, reviewed findings and their history',
     description:
-      'Import papers and notes, ask questions over them with citations, turn sources into study material, record a human verdict on each claim, and keep versioned findings in a graph memory. An experiment bench compares answers with no context, source retrieval, and retrieval plus memory.',
+      'Papers and notes sit on a desk as real pages. Ask a question and the cited ones lift out, each opening at the exact passage. You can turn sources into study material, record a verdict on each claim, and keep findings in a graph memory. An experiment bench compares no context, sources, and sources plus memory.',
     metrics: ['Hybrid Retrieval', 'Graph Memory', '3-condition Experiments'],
     caseStudy: {
       evidence: [
@@ -224,10 +252,11 @@ export const PROJECTS = [
         { title: 'Make the comparison fair', rationale: 'Both retrieval conditions get the same snippet budget, and exports keep context, prompt and model hashes so a run can be inspected later.' },
       ],
     },
-    highlights: ['Citations are checked against the passages actually given to the model'],
+    highlights: ['A citation opens the source at the passage it came from'],
     proofs: [
-      { src: '/project-proofs/memory-lab-experiments.png', width: 1440, height: 1034, alt: 'Research Memory Lab experiments page comparing no context, source retrieval, and sources plus memory for one research question', caption: 'Experiment bench: three kinds of context' },
-      { src: '/project-proofs/memory-lab-studio.png', width: 1440, height: 1099, alt: 'Research Memory Lab studio page for turning selected sources into a cited research report', caption: 'Studio: cited outputs from chosen sources' },
+      { src: '/project-proofs/memory-lab-desk.png', width: 1600, height: 1000, alt: 'Research Memory Lab workspace: a question box above a desk where the first pages of the saved papers are fanned out', caption: 'The library is a desk of real first pages' },
+      { src: '/project-proofs/memory-lab-evidence.png', width: 1600, height: 1000, alt: 'Research Memory Lab showing passages found for a question, with the four cited papers lifted out and marked with yellow flags', caption: 'Cited papers lift out with a flag on the page' },
+      { src: '/project-proofs/memory-lab-experiments.png', width: 1600, height: 1000, alt: 'Research Memory Lab experiment comparing no context, sources only, and sources plus memory for one question', caption: 'One question under three conditions' },
     ],
     github: 'https://github.com/Pranav63/memory-lab',
   },

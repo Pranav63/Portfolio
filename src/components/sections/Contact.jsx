@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { SOCIAL } from '@/data/portfolio';
 import Footer from '@/components/ui/Footer';
 
@@ -56,6 +57,10 @@ export default function Contact() {
             <button type="button" className="button button--quiet button--small" onClick={copyEmail}>{copyState === 'Email copied' ? 'Copied' : 'Copy'}</button>
           </div>
           <p className="copy-status" role="status">{copyState}</p>
+          <a className="contact-person" href="/about">
+            <Image src="/pranav-avatar.jpg" alt="" width={480} height={480} sizes="104px" />
+            <span><strong>Pranav Arora</strong>Applied AI Scientist, Inception42</span>
+          </a>
         </div>
 
         <form className="contact-form" onSubmit={submit} aria-busy={state === 'sending'}>

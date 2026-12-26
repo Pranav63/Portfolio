@@ -62,7 +62,7 @@ export default function MoreWork() {
         </article>
       </div>
       <ul className="earlier" aria-label="Earlier research">
-        {EARLIER.map(project => <li key={project.id}><a href={'/work/' + project.id}><h3>{project.title.split(': ')[0]}</h3><p>{project.subtitle}.</p></a></li>)}
+        {EARLIER.map(project => <li key={project.id}><a href={'/work/' + project.id}><span><Image src={project.proofs[0].src} alt="" width={1600} height={1000} sizes="(max-width: 860px) 92vw, 640px" /></span><h3>{project.title.split(': ')[0]}</h3><p>{project.subtitle}.</p></a></li>)}
       </ul>
     </section>
   );
