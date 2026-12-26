@@ -15,9 +15,9 @@ const LEAD = PROJECTS.slice(0, 5);
 const SCREENS = LEAD.map(({ proofs: [cover] }) => getImageProps({ src: cover.src, alt: '', width: 1920, height: 1200 }).props.src);
 
 // Where the scene holds still, in stage progress: under the title, then once per project.
-const HOLDS = [[0.04, 0.08], [0.155, 0.25], [0.34, 0.44], [0.53, 0.625], [0.715, 0.815], [0.905, 1]];
+const HOLDS = [[0, 0.03], [0.1, 0.185], [0.3, 0.385], [0.5, 0.585], [0.7, 0.785], [0.9, 1]];
 // Copy shows just inside the holds, so text and laptop agree; -1 is the title.
-const chapterAt = p => { const at = HOLDS.findIndex(([from, to]) => p >= from - 0.02 && p < to + 0.015); return at < 0 ? (p < 0.1 ? -1 : null) : at - 1; };
+const chapterAt = p => { const at = HOLDS.findIndex(([from, to]) => p >= from - 0.02 && p < to + 0.015); return at < 0 ? (p < 0.03 ? -1 : null) : at - 1; };
 
 export default function Projects() {
   const section = useRef(null);
