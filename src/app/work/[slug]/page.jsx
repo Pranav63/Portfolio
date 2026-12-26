@@ -41,7 +41,7 @@ export default async function WorkPage({ params }) {
           {kind && <p className="case-kind">{kind}</p>}
           <p>{project.subtitle}.</p>
           <div className="case-actions">
-            {project.live && <a className="button" href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
+            {project.live && <a className="button" href={project.live} target="_blank" rel="noreferrer">{project.liveLabel ?? 'Live demo'} <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
             {project.github && <a className={'button' + (project.live ? ' button--quiet' : '')} href={project.github} target="_blank" rel="noreferrer">Source on GitHub <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
           </div>
         </header>
@@ -53,7 +53,7 @@ export default async function WorkPage({ params }) {
 
         <section className="case-brief shell">
           <div><h2>The problem</h2><p>{detail.problem}</p></div>
-          <div><h2>What I built</h2><p>{project.description}</p></div>
+          <div><h2>{detail.builtLabel ?? 'What I built'}</h2><p>{project.description}</p></div>
           <dl>
             <div><dt>Status</dt><dd>{detail.status}</dd></div>
             <div><dt>My part</dt><dd>{detail.contribution}</dd></div>

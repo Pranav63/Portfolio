@@ -11,7 +11,7 @@ const { smoothstep, damp, lerp } = THREE.MathUtils;
 const W = 3.6, D = 2.42, BASE = 0.085, LID = 0.05, OPEN = 1.9;
 const SCREEN_W = 3.42, SCREEN_H = SCREEN_W / 1.6;
 
-const SIDES = [0, 1, -1, 1, -1];
+const SIDES = [0, 1, -1, 1, -1, 1];
 
 // The scroll script, in stage progress. The lid opens under the title, then each
 // project holds still long enough to read (`holds`, from Projects.jsx). In between,

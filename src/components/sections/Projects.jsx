@@ -11,11 +11,11 @@ import SceneBoundary from '@/components/visuals/SceneBoundary';
 
 const LaptopScene = dynamic(() => import('@/components/visuals/LaptopScene'), { ssr: false });
 
-const LEAD = PROJECTS.slice(0, 4);
+const LEAD = PROJECTS.slice(0, 5);
 const SCREENS = LEAD.map(({ proofs: [cover] }) => getImageProps({ src: cover.src, alt: '', width: 1920, height: 1200 }).props.src);
 
 // Where the scene holds still, in stage progress: under the title, then once per project.
-const HOLDS = [[0.05, 0.1], [0.19, 0.31], [0.42, 0.54], [0.65, 0.77], [0.88, 1]];
+const HOLDS = [[0.04, 0.08], [0.155, 0.25], [0.34, 0.44], [0.53, 0.625], [0.715, 0.815], [0.905, 1]];
 // Copy shows just inside the holds, so text and laptop agree; -1 is the title.
 const chapterAt = p => { const at = HOLDS.findIndex(([from, to]) => p >= from - 0.02 && p < to + 0.015); return at < 0 ? (p < 0.1 ? -1 : null) : at - 1; };
 
@@ -63,7 +63,7 @@ export default function Projects() {
                 <p className="work-note">{detail.preview}.</p>
                 <div className="work-actions">
                   <a className="button" href={'/work/' + project.id} onClick={() => handOver(project.id)} aria-label={'Read the ' + name + ' case study'}>Case study</a>
-                  {project.live && <a className="button button--quiet" href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
+                  {project.live && <a className="button button--quiet" href={project.live} target="_blank" rel="noreferrer">{project.liveLabel ?? 'Live demo'} <ArrowUpRight aria-hidden="true" weight="bold" /></a>}
                 </div>
               </div>
             </article>

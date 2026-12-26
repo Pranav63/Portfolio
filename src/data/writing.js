@@ -129,14 +129,14 @@ export const ARTICLES = [
   {
     slug: 'what-ten-rag-queries-can-tell-you',
     category: 'RAG evaluation',
-    title: 'What ten RAG queries can and cannot tell you',
+    title: 'What twelve RAG queries can and cannot tell you',
     summary: 'Reading a small evaluation without turning an average score into a claim of production readiness.',
     readTime: '3 min read',
     project: 'rag-eval',
     source: 'https://github.com/Pranav63/production-rag-eval',
     sections: [
       { title: 'Start with the question behind the score', paragraphs: [
-        'My RAG project reports an average judge score of 3.6 out of 5 across ten queries. Six answers scored four or five. Those numbers describe a small run; they do not establish how the system performs across the questions a future user might ask.',
+        'My RAG project reports an average judge score of 3.58 out of 5 across twelve queries. Eight answers scored four or five, and three scored one. Those numbers describe a small run; they do not establish how the system performs across the questions a future user might ask.',
         'The useful question is what the run helps diagnose. The system searches a corpus of 73 research papers, reranks retrieved candidates, and logs the answer, latency, and judge score. Keeping those pieces together makes an answer something I can investigate rather than simply accept.',
       ] },
       { title: 'Separate missing evidence from a weak answer', paragraphs: [
@@ -144,8 +144,8 @@ export const ARTICLES = [
         'For the next evaluation, I would record whether the corpus contains an answer, whether retrieval finds it, and whether the final response uses it correctly. An answer can fail at any of those boundaries. A single aggregate score hides that distinction.',
       ] },
       { title: 'Make the result reproducible', paragraphs: [
-        'The next useful artifact is a versioned set of per-query records: question, expected evidence, retrieved passages, response, judge reasoning, and latency. It should travel with the corpus version, judge rubric, and model settings. The current portfolio labels the aggregate numbers as repository-reported because the raw ten-query results are not yet committed.',
-        'I would then expand the set with answerable, unanswerable, and ambiguous questions and add human review. The reported 950 ms average also needs a specified environment and a latency distribution before it becomes useful as an operating target.',
+        'The next useful artifact is a versioned set of per-query records: question, expected evidence, retrieved passages, response, judge reasoning, and latency. It should travel with the corpus version, judge rubric, and model settings. For now the numbers come from the project’s dashboard, because the raw twelve-query results are not yet committed.',
+        'I would then expand the set with answerable, unanswerable, and ambiguous questions and add human review. The average of 2,749 ms shows why one number is not enough: nine queries finished in under 1.5 seconds and three took more than 8. Those three need an explanation before any of it becomes an operating target.',
       ] },
       { title: 'The lesson', paragraphs: [
         'A small evaluation is valuable when it identifies the next experiment. For this project, the next step is a better evidence trail and broader coverage. The dashboard becomes more useful when a reader can move from a number to the exact run that produced it.',

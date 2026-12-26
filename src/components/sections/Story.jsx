@@ -10,16 +10,16 @@ const StoryScene = dynamic(() => import('@/components/visuals/StoryScene'), { ss
 
 const CHAPTERS = [
   {
-    id: 'chip', title: 'The chip', place: 'Micron, 2022 to 2024',
-    body: 'I trained a reinforcement learning agent to choose which wafer each machine in the factory should run next. Output rose 0.5%, worth $10M a year.',
+    id: 'chip', title: 'Same factory, more chips', place: 'Micron, 2022 to 2024',
+    body: <>I trained a reinforcement learning agent to choose which wafer each machine should run next. <mark>Output rose 0.5%</mark>, worth <mark>$10M a year</mark>.</>,
   },
   {
-    id: 'server', title: 'The server', place: 'HPE, 2024 to 2026',
-    body: 'My text-to-SQL platform answers more than 2,000 plain-English questions a week. An agent that watches Kubernetes clusters cut repair time by 70%.',
+    id: 'server', title: 'Ask the data in plain English', place: 'HPE, 2024 to 2026',
+    body: <>My text-to-SQL platform answers <mark>more than 2,000 questions a week</mark>. A second agent watches Kubernetes clusters, and <mark>cut repair time by 70%</mark>.</>,
   },
   {
-    id: 'phone', title: 'The phone', place: 'Inception42, 2026 to now',
-    body: 'I work on the agent behind an AI chief of staff for iPhone, and on its release tests. It was built for H.E. Saif Saeed Ghobash, to report to H.H. the Crown Prince of Abu Dhabi.',
+    id: 'phone', title: 'A chief of staff in your pocket', place: 'Inception42, 2026 to now',
+    body: <>I work on the agent behind <mark>an AI chief of staff for iPhone</mark>, and on its release tests. It was built for H.E. Saif Saeed Ghobash, to report to <mark>H.H. the Crown Prince of Abu Dhabi</mark>.</>,
     note: 'Illustrated screen, no real product or data.',
   },
 ];

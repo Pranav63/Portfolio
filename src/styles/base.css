@@ -166,10 +166,14 @@ main { display: block; }
 @media (max-width: 760px) { .theme-panel { right: 12px; } .theme-button { width: 48px; height: 48px; } .nav-end { gap: 0; } }
 
 /* Footer */
-.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 28px 36px; font-size: var(--t-small); color: var(--ink-2); }
-.footer nav { display: flex; gap: 24px; }
-.footer a { text-decoration: none; padding-block: 4px; }
-@media (hover: hover) { .footer a:hover { color: var(--ink); } }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding-block: 28px 36px; font-size: var(--t-small); color: var(--ink-2); }
+.footer nav { display: flex; gap: 6px; margin-inline: -11px; }
+.footer a { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--ink); text-decoration: none; transition: background-color .25s ease, color .25s ease, scale .3s var(--ease-out); }
+.footer a:active { scale: .92; }
+.footer a::after { content: attr(data-label) / ''; position: absolute; bottom: calc(100% + 2px); padding: 5px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: .8125rem; white-space: nowrap; opacity: 0; translate: 0 5px; pointer-events: none; transition: opacity .2s ease, translate .3s var(--ease-out); }
+.footer a:focus-visible::after { opacity: 1; translate: none; }
+.footer a:last-child::after { right: 0; }
+@media (hover: hover) { .footer a:hover { color: var(--accent); background: var(--tint); } .footer a:hover::after { opacity: 1; translate: none; } }
 
 /* Page headlines enter on load, in CSS, so nothing waits for JavaScript. */
 @keyframes rise { from { transform: translateY(105%); } }
