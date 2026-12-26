@@ -120,7 +120,7 @@ html[data-theme='dark'] .employers img { filter: brightness(0) invert(1); opacit
 .work-handover { position: absolute; pointer-events: none; }
 
 .work { position: relative; }
-.stage .work { height: 1035svh; padding: 0; background: var(--paper); }
+.stage .work { height: 1120svh; padding: 0; background: var(--paper); }
 .stage .work-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .stage .work-canvas { position: absolute; inset: 0; }
 .stage .work-still { display: none; }

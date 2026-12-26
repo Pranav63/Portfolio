@@ -1,10 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { isDark, onTheme } from '@/lib/theme';
+import { useScreenTiles } from './ScreenTiles';
 import { roundedRect, slab } from './shapes';
 
 const { smoothstep, damp, lerp } = THREE.MathUtils;
@@ -13,21 +14,21 @@ const SCREEN_W = 3.42, SCREEN_H = SCREEN_W / 1.6;
 
 const SIDES = [0, 1, -1, 1, -1, 1];
 
-// The scroll script, in stage progress. The lid opens under the title, then each
-// project holds still long enough to read (`holds`, from Projects.jsx). In between,
-// the lid closes, the laptop crosses, and it reopens on the next one.
+// The scroll script, in stage progress. The lid opens once, under the title, then
+// each project holds still long enough to read (`holds`, from Projects.jsx). In
+// between, the laptop crosses while its screen travels through the air as tiles.
 function pose(p, holds) {
-  let index = 0, side = 0, lid = smoothstep(p, -0.02, holds[0][0]), travel = 0;
+  let index = 0, side = 0, turn = 0, t = 0;
+  const lid = smoothstep(p, -0.02, holds[1][0] * 0.7);
   for (let i = 1; i < holds.length; i++) {
     const from = holds[i - 1][1], to = holds[i][0];
     if (p <= from) break;
-    const t = Math.min(1, (p - from) / (to - from));
-    side = lerp(SIDES[i - 1], SIDES[i], smoothstep(t, 0.12, 0.88));
-    if (i > 1) lid = 1 - smoothstep(t, 0, 0.42) + smoothstep(t, 0.58, 1);
-    travel = i > 1 ? Math.sin(t * Math.PI) : 0;
-    if (t > 0.5) index = i - 1;
+    const done = Math.min(1, (p - from) / (to - from));
+    side = lerp(SIDES[i - 1], SIDES[i], smoothstep(done, 0.12, 0.88));
+    index = i - 1;
+    if (i > 1) { turn = i - 2; t = done; }
   }
-  return { index, side, lid, travel };
+  return { index, side, lid, turn, t, travel: Math.sin(t * Math.PI) };
 }
 
 function screenGeometry() {
@@ -63,6 +64,8 @@ function Laptop({ progress, holds, compact, screens, corners }) {
   const pointer = useRef([0, 0, 0, 0]);
   const { camera, gl, scene, size } = useThree();
   const textures = useLoader(THREE.TextureLoader, screens);
+  const tiles = useScreenTiles({ compact, textures, width: SCREEN_W, height: SCREEN_H });
+  const centre = useMemo(() => new THREE.Vector3(), []);
 
   const parts = useMemo(() => ({
     base: slab(W, D, BASE, 0.15, 0.022),
@@ -76,7 +79,8 @@ function Laptop({ progress, holds, compact, screens, corners }) {
   }), []);
   const layout = useMemo(keyLayout, []);
 
-  useEffect(() => {
+  // Before the first frame: a texture drawn without its colour space stays pale.
+  useLayoutEffect(() => {
     textures.forEach(texture => {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = gl.capabilities.getMaxAnisotropy();
@@ -118,10 +122,10 @@ function Laptop({ progress, holds, compact, screens, corners }) {
     };
   }, [camera, corners, size]);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
     smoothed.current = damp(smoothed.current, progress.current, 9, dt);
-    const { index, side, lid: open, travel } = pose(smoothed.current, holds);
+    const { index, side, lid: open, turn, t, travel } = pose(smoothed.current, holds);
     const point = pointer.current;
     point[2] = damp(point[2], point[0], 4, dt); point[3] = damp(point[3], point[1], 4, dt);
 
@@ -130,18 +134,23 @@ function Laptop({ progress, holds, compact, screens, corners }) {
     const width = view * size.width / size.height;
     const scale = compact ? Math.min(width * 0.84 / W, view * 0.3 / 2.1) : Math.min(width * 0.465 / W, view * 0.6 / 2.2) * lerp(0.94, 1, Math.abs(side));
     rig.current.scale.setScalar(scale);
-    rig.current.position.set(compact ? 0 : side * width * 0.2, compact ? view * lerp(-0.1, 0.035, Math.abs(side)) : lerp(-1.95, -1.35, Math.abs(side)) + travel * 0.3, 0);
+    rig.current.position.set(compact ? 0 : side * width * 0.2, compact ? view * (lerp(-0.1, 0.035, Math.abs(side)) - travel * 0.16) : lerp(-1.95, -1.35, Math.abs(side)) - travel * 0.35, -travel * 1.2);
     rig.current.rotation.set(lerp(0.32, 0.17, open) + point[3] * 0.08, -side * (compact ? 0.2 : 0.34) + point[2] * 0.16, 0);
 
     lid.current.rotation.x = -OPEN * open;
     const texture = textures[index];
     if (screenMaterial.current.map !== texture) { screenMaterial.current.map = texture; screenMaterial.current.needsUpdate = true; }
-    screenMaterial.current.color.setScalar(smoothstep(open, 0.22, 0.75));
-    shadow.current.material.opacity = 0.9 - travel * 0.35;
+    // While the tiles are away the screen is dark glass.
+    screenMaterial.current.color.setScalar(t > 0 && t < 1 ? 0 : smoothstep(open, 0.22, 0.75));
+    shadow.current.material.opacity = 0.9 - travel * 0.2;
+    centre.set(0, compact ? view * (0.07 - travel * 0.07) : 0.35, 1.2);
+    tiles.update({ turn, t, panel: panel.current, scale, reach: Math.min(view * 0.36, width * (compact ? 0.33 : 0.36)), centre, time: clock.elapsedTime, dim: isDark() ? 0.9 : 1 });
   });
 
   const aluminium = <meshStandardMaterial color="#d3d5d9" metalness={1} roughness={0.34} envMapIntensity={1.15} />;
   return (
+    <>
+    {tiles.element}
     <group ref={rig}>
       <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0.12]} scale={[5.1, 3.7, 1]} renderOrder={-1}>
         <planeGeometry /><meshBasicMaterial map={parts.shadow} transparent depthWrite={false} toneMapped={false} />
@@ -156,6 +165,7 @@ function Laptop({ progress, holds, compact, screens, corners }) {
         <mesh ref={panel} geometry={parts.screen} position={[0, -0.003, D / 2 - 0.005]} rotation={[Math.PI / 2, 0, 0]}><meshBasicMaterial ref={screenMaterial} toneMapped={false} /></mesh>
       </group>
     </group>
+    </>
   );
 }
 

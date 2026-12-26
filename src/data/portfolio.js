@@ -231,6 +231,7 @@ export const PROJECTS = [
       { src: '/project-proofs/mizan-balance.png', width: 1600, height: 1000, alt: 'Mizan overview: a chrome balance holding a green ball for the local model and a copper ball for GPT, level at 100% accuracy each, beside response time, cost and language agreement', caption: 'The live run on the balance. SemIf is the local model' },
       { src: '/project-proofs/mizan-times.png', width: 1600, height: 1000, alt: 'Mizan response times with one dot per answer: half of the local answers arrive within 307 ms, half of the GPT answers within 1.21 s', caption: 'One dot for every answer in the live run' },
     ],
+    live: 'https://mizan-benchmark.vercel.app',
     github: 'https://github.com/Pranav63/mizan',
   },
   {
@@ -258,6 +259,7 @@ export const PROJECTS = [
       { src: '/project-proofs/memory-lab-evidence.png', width: 1600, height: 1000, alt: 'Research Memory Lab showing passages found for a question, with the four cited papers lifted out and marked with yellow flags', caption: 'Cited papers lift out with a flag on the page' },
       { src: '/project-proofs/memory-lab-experiments.png', width: 1600, height: 1000, alt: 'Research Memory Lab experiment comparing no context, sources only, and sources plus memory for one question', caption: 'One question under three conditions' },
     ],
+    live: 'https://research-memory-lab.vercel.app',
     github: 'https://github.com/Pranav63/memory-lab',
   },
 ];
